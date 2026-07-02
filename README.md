@@ -62,7 +62,7 @@ Security posture in the stack itself: TLS to PostgreSQL verified against the RDS
 
 ### Documented Checkov skips
 
-Every skipped check is a deliberate demo-economics tradeoff, listed with reasoning in `.checkov.yaml`. The themes: no Multi-AZ (cross-region DR is the availability story here, Multi-AZ would double RDS cost), AWS managed KMS keys instead of $1/month CMKs, 7 day log retention instead of 365, and no DLQs or X-Ray at demo volume.
+Every skipped check is a deliberate demo-economics tradeoff or a documented false positive, listed with reasoning in `.checkov.yaml`. The themes: no Multi-AZ (cross-region DR is the availability story here, Multi-AZ would double RDS cost), AWS managed KMS keys instead of $1/month CMKs, 7 day log retention instead of 365, no DLQs or X-Ray at demo volume, an intentionally public demo API (health checkers cannot sign requests), no DNSSEC on a zone no resolver can reach, and one graph-check false positive on security group attachment across modules.
 
 ## Deploy
 

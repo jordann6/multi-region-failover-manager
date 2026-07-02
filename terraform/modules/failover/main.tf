@@ -76,7 +76,7 @@ resource "aws_iam_role_policy" "failover" {
         Sid      = "InspectReplica"
         Effect   = "Allow"
         Action   = "rds:DescribeDBInstances"
-        Resource = "*"
+        Resource = var.replica_arn
       },
       {
         Sid      = "Notify"

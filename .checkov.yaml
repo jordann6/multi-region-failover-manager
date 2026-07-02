@@ -40,3 +40,16 @@ skip-check:
   # a VPC that only carries Lambda to RDS traffic for a few hours.
   - CKV2_AWS_11 # VPC flow logs
   - CKV2_AWS_12 # default SG restriction of default VPC, not used here
+  - CKV2_AWS_5  # false positive: SGs are attached by the app and database
+                # modules, the cross-module reference defeats the graph check
+  # API: the order API is a public demo endpoint by design. Route 53 health
+  # checks cannot sign requests, so the /health route must stay unauthenticated.
+  - CKV_AWS_309 # API GW route authorization
+  # DNS: the demo zone is not delegated from a registered domain. DNSSEC
+  # needs a KMS CMK and a KSK, meaningless for a zone no resolver can reach.
+  - CKV2_AWS_38 # DNSSEC
+  - CKV2_AWS_39 # DNS query logging
+  # RDS backups: the primary sets backup_retention_period = 1 (required for
+  # cross-region replication), but it is a conditional expression Checkov
+  # cannot evaluate statically. The replica inherits backups from the source.
+  - CKV_AWS_133 # backup policy
