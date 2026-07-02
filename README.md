@@ -101,15 +101,18 @@ Steady state, before breaking anything:
 curl -s $PRIMARY/health | jq
 curl -s $SECONDARY/health | jq
 
-# 2. Write to the primary
-curl -s -X POST $PRIMARY/orders -d '{"item": "widget", "quantity": 3}' | jq
+# 2. Write to the primary (the JSON content type matters: API Gateway
+#    base64-encodes bodies it does not recognize as text)
+curl -s -X POST $PRIMARY/orders -H "Content-Type: application/json" \
+  -d '{"item": "widget", "quantity": 3}' | jq
 
 # 3. Read it back from the standby region (cross-region replication, usually
 #    visible within a few seconds)
 curl -s $SECONDARY/orders | jq
 
 # 4. Writes to the standby are correctly rejected while it is a replica
-curl -s -X POST $SECONDARY/orders -d '{"item": "nope"}' | jq   # expect 409
+curl -s -X POST $SECONDARY/orders -H "Content-Type: application/json" \
+  -d '{"item": "nope"}' | jq   # expect 409
 
 # 5. DNS answers with the primary while healthy
 aws route53 test-dns-answer --hosted-zone-id $ZONE \
@@ -147,7 +150,8 @@ aws rds describe-db-instances --db-instance-identifier failover-manager-replica-
 
 # 6. The proof: the standby region now accepts writes (was a 409 in step 4
 #    of validation, promotion typically completes in a few minutes)
-curl -s -X POST $SECONDARY/orders -d '{"item": "written-after-failover"}' | jq
+curl -s -X POST $SECONDARY/orders -H "Content-Type: application/json" \
+  -d '{"item": "written-after-failover"}' | jq
 ```
 
 Failback in a real system is its own project: re-establish replication in the reverse direction, catch up, then fail back during a maintenance window, or treat the standby as the new primary and rebuild the old region as the new standby. For this demo, failback is destroy and redeploy.
