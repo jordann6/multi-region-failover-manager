@@ -1,0 +1,42 @@
+# Checkov gate configuration. The build fails on any finding that is not
+# explicitly skipped here. Every skip below is a deliberate tradeoff for a
+# short-lived deploy, demo, destroy stack, see the Security notes section of
+# the README for the reasoning.
+directory:
+  - terraform
+
+framework:
+  - terraform
+
+skip-check:
+  # RDS: cross-region DR is this project's availability story. Multi-AZ,
+  # enhanced monitoring, and Performance Insights would double cost for a
+  # demo that lives a few hours.
+  - CKV_AWS_157 # multi-AZ
+  - CKV_AWS_118 # enhanced monitoring
+  - CKV_AWS_353 # performance insights
+  - CKV_AWS_354 # performance insights KMS
+  - CKV_AWS_161 # IAM database auth, app uses Secrets Manager credentials
+  - CKV_AWS_129 # CloudWatch log exports
+  - CKV_AWS_293 # deletion protection off on purpose, destroy-safe stack
+  - CKV2_AWS_30 # query logging parameter group
+  - CKV2_AWS_60 # copy tags handled, snapshot checks not relevant with skip_final_snapshot
+  # Lambda: demo-scale functions, no DLQ consumer, no tracing budget. The
+  # failover Lambda is intentionally outside the VPC so it can reach the RDS
+  # and SNS control plane without a NAT gateway.
+  - CKV_AWS_115 # reserved concurrency
+  - CKV_AWS_116 # dead letter queue
+  - CKV_AWS_117 # Lambda in VPC
+  - CKV_AWS_50  # X-Ray tracing
+  - CKV_AWS_272 # code signing
+  - CKV_AWS_173 # env var CMK encryption, AWS managed key is sufficient here
+  # Logs and secrets: AWS managed keys instead of CMKs (1 USD per key per
+  # month), 7 day retention instead of 1 year for a demo stack.
+  - CKV_AWS_158 # log group CMK
+  - CKV_AWS_338 # 1 year log retention
+  - CKV_AWS_149 # Secrets Manager CMK
+  - CKV2_AWS_57 # secret rotation, credentials die with the stack
+  # Networking: no IGW or NAT exists in these VPCs, flow logs add noise for
+  # a VPC that only carries Lambda to RDS traffic for a few hours.
+  - CKV2_AWS_11 # VPC flow logs
+  - CKV2_AWS_12 # default SG restriction of default VPC, not used here
